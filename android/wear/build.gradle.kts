@@ -21,7 +21,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.chompass"
+        applicationId = "io.github.ss77892.chompass"
         minSdk = 30 // Wear OS 3, the first version on Galaxy Watch (Watch4)
         targetSdk = 36
         versionCode = 1
