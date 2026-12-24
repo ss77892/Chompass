@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Must match WearProtocol.PHONE_CAPABILITY. Kept by raw/wear_keep.xml. -->
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>chompass_phone_food_log</item>
+    </string-array>
+</resources>

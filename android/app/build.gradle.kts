@@ -47,6 +47,9 @@ val jevDebugApiKey: String = (secretsProps.getProperty("JEV_API_KEY") ?: "").tri
 // Full (non-F-Droid) releases are ARM-only: arm64-v8a + armeabi-v7a. x86/x86_64
 // stay in debug for emulators and are omitted from the Codeberg universal APK.
 val releaseAbi: String? = providers.gradleProperty("releaseAbi").orNull
+// Optional: -Pwear=true adds the Wear OS phone link (src/wearLink) and its Google
+// Play Services dependency. Off by default so normal builds stay GMS-free.
+val wearEnabled: Boolean = providers.gradleProperty("wear").orNull.toBoolean()
 
 android {
     namespace = "app.chompass"
@@ -156,6 +159,16 @@ android {
         getByName("test") {
             kotlin.srcDir("src/grounded/java")
         }
+        if (wearEnabled) {
+            getByName("main") {
+                kotlin.srcDir("src/wearLink/java")
+                kotlin.srcDir("../wear/src/shared/java")
+                res.srcDir("src/wearLink/res")
+            }
+            getByName("test") {
+                kotlin.srcDir("src/testWearLink/java")
+            }
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -204,6 +217,16 @@ android {
                 include("arm64-v8a", "armeabi-v7a")
                 isUniversalApk = true
             }
+        }
+    }
+}
+
+if (wearEnabled) {
+    // The dependency lives next to the watch module so this file never names GMS.
+    apply(from = "../wear/gms-wearable.gradle")
+    androidComponents {
+        onVariants { variant ->
+            variant.sources.manifests.addStaticManifestFile("src/wearLink/AndroidManifest.xml")
         }
     }
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Chompass</string>
+    <string name="log_food">Log food</string>
+    <string name="speak">Speak</string>
+    <string name="speak_prompt">What did you eat?</string>
+    <string name="estimating">Estimating…</string>
+    <string name="saving">Saving…</string>
+    <string name="macros">P %1$d g · C %2$d g · F %3$d g</string>
+    <string name="save">Save</string>
+    <string name="discard">Discard</string>
+    <string name="saved">Saved</string>
+    <string name="log_another">Log another</string>
+    <string name="retry">Try again</string>
+    <string name="cancel">Cancel</string>
+    <string name="error_no_phone">Phone not found. Check that it is connected and has the Chompass build with watch support.</string>
+    <string name="error_analyze_timeout">No answer from the phone yet. Check the analysis queue in Chompass on your phone.</string>
+    <string name="error_save">Could not confirm the save. Try again.</string>
+    <string name="error_no_voice">Voice input is not available on this watch.</string>
+</resources>

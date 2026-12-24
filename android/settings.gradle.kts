@@ -22,3 +22,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "Chompass"
 include(":app")
+
+// Galaxy Watch / Wear OS companion. Opt-in (-Pwear=true) because the phone link
+// needs Google Play Services, which the F-Droid build must not contain.
+// See docs/WEAR_OS.md.
+if (providers.gradleProperty("wear").orNull.toBoolean()) {
+    include(":wear")
+}
