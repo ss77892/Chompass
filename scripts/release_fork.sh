@@ -22,7 +22,7 @@ NOTES=(--generate-notes)
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --build-only) BUILD_ONLY=1; shift ;;
-    --notes-file) NOTES=(--notes-file "$(realpath "${2:?--notes-file needs a path}")"); shift 2 ;;
+    --notes-file) NOTES=(--notes "$(cat "${2:?--notes-file needs a path}")"); shift 2 ;;
     *) sed -n '2,10p' "$0"; exit 2 ;;
   esac
 done
