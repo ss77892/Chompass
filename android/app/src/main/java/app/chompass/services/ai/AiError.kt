@@ -101,7 +101,8 @@ fun AiError.userMessage(context: Context): String =
     if (messageRes != 0) context.getString(messageRes, *formatArgs) else message.orEmpty()
 
 /** Secondary technical detail for the analysis error dialog: HTTP status and/or
- *  raw provider message for [Api], exception class + message for foreign errors.
+ *  raw provider message for [Api], the engine's own reason for [OnDeviceEngineInit],
+ *  exception class + message for foreign errors.
  *  Null when the friendly message already says everything. */
 internal fun errorDetail(e: Throwable): String? {
     val detail = when (e) {
@@ -109,6 +110,7 @@ internal fun errorDetail(e: Throwable): String? {
             e.httpStatus?.let { "HTTP $it" },
             e.providerMessage?.takeIf { it.isNotBlank() },
         ).joinToString(" · ")
+        is AiError.OnDeviceEngineInit -> e.cause?.message.orEmpty().trim()
         is AiError -> return null
         else -> listOfNotNull(
             e::class.java.simpleName,

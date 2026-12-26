@@ -68,7 +68,13 @@ class ModelDownloadWorker(
         val target = File(modelsDir, entry.filename)
         val partFile = File(modelsDir, "${entry.filename}.part")
 
-        if (target.exists()) return Result.success()
+        if (target.exists()) {
+            if (!entry.isIncompatibleFile(target.length())) return Result.success()
+            // The bundled engine cannot load this artifact. Free its space first:
+            // the replacement needs the same few gigabytes.
+            Log.i(TAG, "op=download phase=replace_incompatible bytes=${target.length()}")
+            if (!target.delete()) return failure("Could not replace the incompatible model file.")
+        }
 
         if (!hasEnoughFreeSpace(modelsDir, entry, partFile)) {
             return failure("Not enough free storage. Need at least ${entry.sizeBytes / (1024 * 1024)} MB free.")

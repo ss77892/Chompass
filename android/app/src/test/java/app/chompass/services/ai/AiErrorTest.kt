@@ -145,6 +145,15 @@ class AiErrorTest {
     }
 
     @Test
+    fun errorDetail_onDeviceEngineInit_showsEngineReason() {
+        assertEquals(
+            "Failed to create engine",
+            errorDetail(AiError.OnDeviceEngineInit(IllegalStateException("Failed to create engine"))),
+        )
+        assertNull(errorDetail(AiError.OnDeviceEngineInit(IllegalStateException())))
+    }
+
+    @Test
     fun foreignThrowableDetailUsesClassNameAndMessage() {
         assertEquals("SocketTimeoutException: timeout", errorDetail(SocketTimeoutException("timeout")))
     }

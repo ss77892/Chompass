@@ -8,6 +8,12 @@ Contributor credits: an entry that ships someone's pull request names them as `b
 
 ## [Unreleased]
 
+### Fixed
+
+- **On-device AI starts again** (Android): the Gemma 4 E2B and E4B downloads now use the model files that match the app's built-in engine. The files fetched since 6.6.0 could not be opened, so every on-device request failed. If you downloaded a model with 6.6.0 to 6.6.2, download it again from the model settings; the old file is replaced.
+- **On-device AI no longer refuses healthy memory on 12 GB phones** (Android): the free-memory check charged the full Gemma 4 E2B file size, although the model needs much less while it runs. Phones with 12 GB of RAM or more now use the measured cost.
+- **On-device engine errors show the reason** (Android): when the model engine fails to start, the error dialog now includes the engine's own message.
+
 ## [6.6.2] - 2026-12-17
 
 ### Added

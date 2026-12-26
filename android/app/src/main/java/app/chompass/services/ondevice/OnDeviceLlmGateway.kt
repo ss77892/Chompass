@@ -91,7 +91,7 @@ class OnDeviceLlmGateway(
         val am = context.getSystemService(ActivityManager::class.java)
         val info = ActivityManager.MemoryInfo()
         am?.getMemoryInfo(info)
-        val modelBytes = if (modelResident) 0L else entry.sizeBytes
+        val modelBytes = if (modelResident) 0L else OnDeviceCapability.loadCostBytes(info.totalMem, entry)
         val need = modelBytes + OnDeviceCapability.visionMemoryHeadroomBytes(info.totalMem, headroomOverride)
         Log.w(
             ON_DEVICE_LLM_TAG,
@@ -150,7 +150,7 @@ class OnDeviceLlmGateway(
                     ON_DEVICE_LLM_TAG,
                     "op=ondevice_llm phase=loadBlocked reason=low_memory model=${entry.modelId} " +
                         "availMem=${info.availMem} totalMem=${info.totalMem} " +
-                        "need=${entry.sizeBytes + OnDeviceCapability.loadMemoryHeadroomBytes(info.totalMem, headroomOverride)}"
+                        "need=${OnDeviceCapability.loadCostBytes(info.totalMem, entry) + OnDeviceCapability.loadMemoryHeadroomBytes(info.totalMem, headroomOverride)}"
                 )
                 throw AiError.OnDeviceLowMemory
             }

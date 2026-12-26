@@ -183,6 +183,25 @@ class OnDeviceLlmGatewayTest {
         assertTrue(!g.isLoaded)
     }
 
+    /** S26 Ultra readings: E2B ran with 2.11 GB available, which the file-size charge refused. */
+    @Test
+    fun loadPreflight_on12GbPhone_chargesMeasuredCost() = runBlocking {
+        setMemoryInfo(totalMem = 11_623_399_424L, availMem = 2_110_000_000L)
+        val engines = mutableListOf<FakeEngine>()
+        val g = gateway(emptyList(), engines, mutableListOf(), mutableListOf())
+        g.generate("sys", "user")
+        assertTrue(engines.single().loaded)
+
+        g.unload()
+        setMemoryInfo(totalMem = 11_623_399_424L, availMem = 1_200_000_000L)
+        try {
+            g.generate("sys", "user")
+            fail("expected AiError.OnDeviceLowMemory")
+        } catch (e: AiError.OnDeviceLowMemory) {
+            // expected: still refused when memory is really short
+        }
+    }
+
     @Test
     fun persistedE4B_onSubE4BDevice_resolvesToE2B() = runBlocking {
         // 6 GB-class device (≈5.5 GiB usable): above E2B floor, below E4B floor.

@@ -99,4 +99,13 @@ class OnDeviceCapabilityTest {
         assertTrue((3.5 * GB).toLong() >= floor)
         assertFalse((2.0 * GB).toLong() >= floor)
     }
+
+    @Test
+    fun loadCost_usesMeasurementOnlyOn12GbClass() {
+        val s26Ultra = 11_623_399_424L
+        assertEquals(ModelCatalog.E2B.measuredLoadBytes, OnDeviceCapability.loadCostBytes(s26Ultra, ModelCatalog.E2B))
+        assertEquals(ModelCatalog.E2B.sizeBytes, OnDeviceCapability.loadCostBytes((7.4 * GB).toLong(), ModelCatalog.E2B))
+        // E4B was never measured, so it keeps the file-size charge everywhere.
+        assertEquals(ModelCatalog.E4B.sizeBytes, OnDeviceCapability.loadCostBytes(s26Ultra, ModelCatalog.E4B))
+    }
 }

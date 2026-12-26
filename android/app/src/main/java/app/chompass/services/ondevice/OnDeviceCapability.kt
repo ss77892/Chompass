@@ -78,6 +78,19 @@ object OnDeviceCapability {
         return (totalMemBytes * percent / 100).coerceIn(minBytes, maxBytes)
     }
 
+    /** Usable-RAM floor of the "12 GB marketed" class the load cost was measured on. */
+    private const val MEASURED_LOAD_MIN_RAM_BYTES = 10L * 1024 * 1024 * 1024
+
+    /**
+     * What a model load is charged against available memory. The weights are
+     * memory-mapped and partly stay on disk, so the full file size overstates
+     * the cost and refused loads that run fine on a 12 GB phone. Smaller phones
+     * keep the file-size charge: the measurement was not repeated there, and
+     * loading on a starved 8 GB phone has caused swap thrash.
+     */
+    internal fun loadCostBytes(totalMemBytes: Long, entry: OnDeviceModelEntry): Long =
+        entry.measuredLoadBytes?.takeIf { totalMemBytes >= MEASURED_LOAD_MIN_RAM_BYTES } ?: entry.sizeBytes
+
     private val SUPPORTED_ABIS = setOf("arm64-v8a", "x86_64")
 
     fun isSupported(context: Context): Boolean =
@@ -137,7 +150,7 @@ object OnDeviceCapability {
         if (info.lowMemory) return false
         // A resident engine already holds the weights in RSS, so charging the
         // model size again refused every second photo call (#208).
-        val required = if (modelResident) 0L else entry.sizeBytes
+        val required = if (modelResident) 0L else loadCostBytes(info.totalMem, entry)
         return info.availMem >= required + visionMemoryHeadroomBytes(info.totalMem, headroomPercentOverride)
     }
 
@@ -158,6 +171,6 @@ object OnDeviceCapability {
         val info = ActivityManager.MemoryInfo()
         am.getMemoryInfo(info)
         if (info.lowMemory) return false
-        return info.availMem >= entry.sizeBytes + loadMemoryHeadroomBytes(info.totalMem, headroomPercentOverride)
+        return info.availMem >= loadCostBytes(info.totalMem, entry) + loadMemoryHeadroomBytes(info.totalMem, headroomPercentOverride)
     }
 }

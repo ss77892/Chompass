@@ -34,7 +34,7 @@ class ModelDownloadManager(private val context: Context) {
         File(modelsDir(), entry.filename)
 
     fun isDownloaded(entry: OnDeviceModelEntry = ModelCatalog.default): Boolean =
-        modelFile(entry).exists()
+        modelFile(entry).let { it.exists() && !entry.isIncompatibleFile(it.length()) }
 
     fun modelsDir(): File = File(context.filesDir, "models")
 
